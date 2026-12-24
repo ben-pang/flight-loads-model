@@ -1,0 +1,33 @@
+# MATLAB and Simulink
+*.asv
+*.m~
+*.autosave
+*.slxc
+*.mex*
+slprj/
+codegen/
+
+# Nastran / MYSTRAN output (keep the .bdf input files)
+*.op2
+*.f04
+*.f06
+*.log
+*.F04
+*.F06
+*.F2*
+*.OP2
+*.ERR
+*.BUG
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Generated data
+results/raw/
+
+# Windows
+Thumbs.db
+desktop.ini
