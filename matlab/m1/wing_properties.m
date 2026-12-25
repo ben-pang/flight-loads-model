@@ -9,13 +9,10 @@ s.c  = p.c0 * t;
 s.EI = p.EI0 * t.^4;
 s.GJ = p.GJ0 * t.^4;
 
-mStruct = NaN(size(y)); % 4: structural mass per length
+mStruct = p.m0 * t.^2;
 
-% Fuel mass per length follows t^2 inside the tank and is zero outside it.
-% 5: J = integral of t^2 dy from 0 to eta*L. Do it by hand first.
-%         Hint: substitute t for y. tEnd is t at the end of the tank.
-tEnd  = 1 - (1 - p.lambda)*p.fuel.eta;
-J     = NaN;           % 5 (use tEnd)
+% J = integral of t^2 dy from the root to the end of the tank [m]
+J     = p.L * integral(@(eta) (1 - (1 - p.lambda)*eta).^2, 0, p.fuel.eta);
 mFuel = (p.fuel.mass / J) * t.^2 .* (y < p.fuel.eta*p.L);
 
 s.m   = mStruct + mFuel;

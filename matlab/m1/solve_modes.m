@@ -6,10 +6,19 @@ function [f, Phi] = solve_modes(K, M, free)
 Kf = K(free, free);
 Mf = M(free, free);
 
-% TODO 1: solve Kf*x = omega^2*Mf*x with eig, sort ascending, convert to Hz.
-%         Symmetrise first, (A+A')/2, so that eig returns real values.
-f = NaN;
-X = NaN(numel(free));
+% 1: Symmetrise
+Kf = 0.5 * (Kf + Kf');
+Mf = 0.5 * (Mf + Mf');
+
+% Solve generalised eigenvalue problem Kf*X = Mf*X*D
+[X, D] = eig(Kf, Mf);
+
+% Extract eigenvalues, sort ascending, reorder eigenvectors
+[omega2, idx] = sort(diag(D));
+X = X(:,idx);
+
+% Convert to natural frequencies
+f = sqrt(omega2) / (2*pi);
 
 % TODO 2: scale each column so that X'*Mf*X = I.
 
