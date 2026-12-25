@@ -11,8 +11,9 @@ s = wing_properties(p, y(1:end-1) + h/2);   % evaluated at element midpoints
 
 for i = 1:p.N
     [Ke, Me] = beam_element(s.EI(i), s.GJ(i), s.m(i), s.e(i), s.Icg(i), h);
-    dof = NaN;     % TODO 1: the 6 global DOFs of nodes i and i+1
-    % TODO 2: add Ke and Me into K and M at dof
+    dof = 3*i-2:3*(i+1);
+    K(dof, dof) = K(dof, dof) + Ke;
+    M(dof, dof) = M(dof, dof) + Me;
 end
 
 if p.eng.mass > 0
