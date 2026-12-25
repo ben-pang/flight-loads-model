@@ -17,9 +17,11 @@ for i = 1:p.N
 end
 
 if p.eng.mass > 0
-    [~, k] = min(abs(y - p.eng.eta*p.L));   % engine node
-    iw = 3*k-2;  it = 3*k;
-    % TODO 3: add the point mass. Same kinetic energy as the element,
-    %         with p.eng.mass, p.eng.e and p.eng.Icg. Four entries of M change.
+    [~, idx] = min(abs(y - p.eng.eta*p.L));   % engine node
+    iw = 3*idx-2;  it = 3*idx;
+    M(iw, iw) = M(iw, iw) + p.eng.mass;
+    M(iw, it) = M(iw, it) - p.eng.mass * p.eng.e;
+    M(it, iw) = M(it, iw) - p.eng.mass * p.eng.e;
+    M(it, it) = M(it, it) + (p.eng.Icg + p.eng.mass * p.eng.e^2);
 end
 end
