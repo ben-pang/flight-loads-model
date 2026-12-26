@@ -20,7 +20,11 @@ X = X(:,idx);
 % Convert to natural frequencies
 f = sqrt(omega2) / (2*pi);
 
-% TODO 2: scale each column so that X'*Mf*X = I.
+% 2: scale each column so that X'*Mf*X = I.
+for j = 1:size(X,2)
+    modalMass = X(:,j)' * Mf * X(:,j);
+    X(:,j) = X(:,j) / sqrt(modalMass);
+end
 
 Phi = zeros(size(K,1), numel(free));
 Phi(free, :) = X;
