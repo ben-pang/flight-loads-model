@@ -1,0 +1,45 @@
+$pyNastran: version=msc
+$pyNastran: punch=False
+$pyNastran: encoding=utf-8
+$pyNastran: nnodes=11
+$pyNastran: nelements=10
+$EXECUTIVE CONTROL DECK
+SOL 101
+CEND
+$CASE CONTROL DECK
+DISPLACEMENT(PRINT) = ALL
+LOAD = 2
+SPC = 1
+BEGIN BULK
+$NODES
+GRID           1              0.      0.      0.
+GRID           2              0.3.813437      0.
+GRID           3              0.7.626874      0.
+GRID           4              0.11.44031      0.
+GRID           5              0.15.25375      0.
+GRID           6              0.19.06718      0.
+GRID           7              0.22.88062      0.
+GRID           8              0.26.69406      0.
+GRID           9              0. 30.5075      0.
+GRID          10              0.34.32093      0.
+GRID          11              0.38.13437      0.
+$ELEMENTS
+CBAR           1       1       1       2      0.      0.      1.
+CBAR           2       1       2       3      0.      0.      1.
+CBAR           3       1       3       4      0.      0.      1.
+CBAR           4       1       4       5      0.      0.      1.
+CBAR           5       1       5       6      0.      0.      1.
+CBAR           6       1       6       7      0.      0.      1.
+CBAR           7       1       7       8      0.      0.      1.
+CBAR           8       1       8       9      0.      0.      1.
+CBAR           9       1       9      10      0.      0.      1.
+CBAR          10       1      10      11      0.      0.      1.
+$PROPERTIES
+PBAR           1       1      1..1714286.1714286.2222222
+$MATERIALS
+MAT1           1   7.+10        .2962963
+$LOADS
+FORCE          2      11          10000.      0.      0.      1.
+$SPCs
+SPC1           1  123456       1
+ENDDATA
