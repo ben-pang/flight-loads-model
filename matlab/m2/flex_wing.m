@@ -20,29 +20,29 @@ r = zeros(50, 1);
 for k = 1:50
     F = node_loads(x, xf, f, tq);
 
-    % TODO 1: movement of the free DOFs. Solve K*u = F with the backslash,
-    %         using only the free rows and columns.
+    % movement of the free DOFs. Solve K*u = F with the backslash,
+    % using only the free rows and columns.
     u = zeros(size(F));
-    u(free) = NaN;
-
+    u(free) = K(free,free) \ F(free);
+    
     % Slope and twist at the middle of each element (given)
     phi   = (u(2:3:end-3) + u(5:3:end)) / 2;
     theta = (u(3:3:end-3) + u(6:3:end)) / 2;
 
-    % TODO 2: change of angle on each element [rad], the formula you did by
-    %         hand. Use cosd and sind with sweepAero.
-    da = NaN(N, 1);
+    % change of angle on each element [rad], the formula you did by
+    % hand. Use cosd and sind with sweepAero.
+    da = theta * cosd(sweepAero) - phi * sind(sweepAero);
 
     % The pilot adds the same angle everywhere, so that the total lift stays
     % at 2.5 g: the average change, weighted by the lift shape, is zero (given)
     dAlpha = -sum(l .* da) / sum(l);
 
-    % TODO 3: extra lift on each element [N]. Like your lift line in
-    %         wing_loads, but with slope * (dAlpha + da) in place of CL.
-    extra = NaN(N, 1);
+    % extra lift on each element [N]. Like your lift line in
+    % wing_loads, but with slope * (dAlpha + da) in place of CL.
+    extra = a.cla .* (dAlpha + da) .* a.q .* l .* b;
 
-    % TODO 4: torque from that extra lift [N m]. Same distance as tqLift.
-    tqExtra = NaN(N, 1);
+    % torque from that extra lift [N m]. Same distance as tqLift.
+    tqExtra = extra .* (a.x_ea - a.x_ac) .* s.c;
 
     % Rigid loads plus the change. Only the N lift entries change (given)
     f(1:N)  = f0(1:N)  + extra;

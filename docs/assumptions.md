@@ -7,10 +7,22 @@
 - Stiffness sized from one 2.5 g case with elliptic lift, a rigid wing and no tail load.
 - The beam starts at the aircraft centreline. The unswept centre section inside the fuselage is not modelled.
 - Linear Euler-Bernoulli bending and St Venant torsion. No shear flexibility, warping, or in-plane (fore-aft) bending.
-- Straight elastic axis. Sweep sets the beam length and the sizing moment now; its effect on the aerodynamics comes in Milestone 2.
+- Straight elastic axis. Sweep sets the beam length and the sizing moment now; its effect on the aerodynamics is added in Milestone 2.
 - Centre of gravity offsets are measured normal to the elastic axis.
 - Root clamped. Heave is freed in Milestone 3.
 - Section properties are constant within each element and taken at its midpoint.
 - Fuel is treated as fixed mass with the same offset and radius of gyration, relative to chord, as the structure. No sloshing.
 - Engine and pylon are a rigid mass attached at one node.
 - No structural damping.
+
+## Milestone 2
+
+- One steady case: 2.5 g, 322 t, full wing tanks, 170 m/s equivalent airspeed.
+- The wing carries all the lift. There is no tail load, so pitching moment is not balanced.
+- Lift is spread along the span with Schrenk's method. Lift under the fuselage is treated as ordinary wing lift.
+- Lift is linear with angle of attack: no stall and no compressibility. The angles needed are above 12 degrees from zero lift, so this matters.
+- Changes in angle act on each strip separately. A change at one place does not affect the lift elsewhere.
+- Lift acts at 25% of chord, and distances from the elastic axis are taken along the chord.
+- Small deflections. The tip moves up about 3.4 m, about 9% of the beam length.
+- Loads are placed at the middle of each element, and shared between its two nodes.
+- The swept wing does not diverge in this model at any speed. The twist-only divergence results are checks on the code, not predictions.

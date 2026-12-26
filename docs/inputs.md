@@ -29,3 +29,7 @@ This is an A350-1000-class wing, not a model of the A350-1000. Its size and weig
 | Engine, nacelle and pylon | 11,000 kg | Dry engine plus an allowance |
 | Engine position | 32.5% of half-span, 4.5 m forward | Assumed |
 | Centre of gravity offset, radius of gyration | 5% and 25% of chord | Assumed |
+| Equivalent airspeed, Milestone 2 | 170 m/s | Assumed; not an A350 limit speed |
+| Lift curve slope | 4.42 per radian | Textbook formula for a swept wing, no compressibility |
+| Elastic axis | 40% of chord | Assumed |
+| Aerofoil pitching moment coefficient | -0.10 | Assumed |

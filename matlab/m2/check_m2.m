@@ -91,4 +91,15 @@ check_close('swept: root torque [N m]', T, 0.81e6, 1e-2);
 check_close('swept: tip moves up [m]', u(end-2), 3.35, 5e-3);
 [~, ~, ~, ~, r] = flex_wing(p, a, 0);
 check_close('bending effect off: root moment [N m]', r(end), 47.98e6, 2e-3);
+% Divergence. Uniform wing, twist only: this one has a textbook formula
+pu = p;  pu.lambda = 1;  pu.e_c = 0;  pu.c0 = p.S/p.span;
+strip = @(p, eta) p.c0*ones(size(eta));
+e = (a.x_ea - a.x_ac)*pu.c0;            % lift to elastic axis [m]
+formula = pi^2*pu.GJ0 / (4*pu.L^2 * e * pu.c0 * a.cla * cosd(p.sweep));
+check_close('divergence, uniform wing: textbook q [Pa]', ...
+    wing_divergence(pu, a, 0, strip), formula, 1e-3);
+check_close('divergence, real taper, twist only: q [Pa]', ...
+    wing_divergence(p, a, 0), 1.350e5, 2e-3);
+[~, R] = wing_divergence(p, a);
+check_close('swept: growth per loop at 170 m/s', R, -0.322, 5e-3);
 end
