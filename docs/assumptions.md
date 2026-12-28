@@ -26,3 +26,14 @@
 - Small deflections. The tip moves up about 3.4 m, about 9% of the beam length.
 - Loads are placed at the middle of each element, and shared between its two nodes.
 - The swept wing does not diverge in this model at any speed. The twist-only divergence results are checks on the code, not predictions.
+
+## Milestone 3
+
+- One speed (170 m/s), one weight (322 t) and sea level only. 170 m/s stands in for the design cruise speed.
+- Upward 1-cos gusts only. No downward or lateral gusts, and no continuous turbulence.
+- Half the aircraft is modelled: one wing, with half the fuselage as a lump at the root. The fuselage is rigid.
+- The aircraft moves up and down but does not pitch. There is no tail and no flight control system.
+- The swept wing meets the gust later towards the tip. The delay uses the elastic axis position.
+- Lift builds up following the Kussner (gust) and Wagner (motion) functions, with one average chord for the whole wing.
+- 20 modes, with 2% structural damping assumed in each.
+- Gust loads are extra to level flight, and the two are added together. The model is linear.
