@@ -1,8 +1,8 @@
 function check_m3(step)
-%CHECK_M3 Milestone 3 checks. check_m3(1) to check_m3(4), or check_m3 for all.
+%CHECK_M3 Milestone 3 checks. check_m3(1) to check_m3(5), or check_m3 for all.
 % First: addpath matlab/m1 matlab/m2 matlab/m3 simulink
-if nargin < 1, step = 1:4; end
-steps = {@step1, @step2, @step3, @step4};
+if nargin < 1, step = 1:5; end
+steps = {@step1, @step2, @step3, @step4, @step5};
 for k = step
     fprintf('\nStep %d\n', k);
     try
@@ -81,6 +81,42 @@ check_close('mode 3 [Hz]', f(3), 4.085, 1e-3);
 % A huge fuselage cannot move, so the wing is clamped again, as in M1
 f = free_modes(p, 1e12);
 check_close('huge fuselage: M1 clamped frequency [Hz]', f(2), 1.746, 1e-3);
+end
+
+function step5   % Flexible wing in a gust. Part A: the matrices
+p = wing_params();  a = aero_params(p);
+p.fuel.mass = p.fuel.full;  p.eng.mass = p.eng.full;
+S = gust_matrices(p, a);
+[~, Phi, ~, M, x] = free_modes(p);
+tau = p.mtow*a.V / (a.q*p.S*a.cla);
+check_close('mode 1: lift for 1 rad on one wing [N]', ...
+    sum(S.G(1,:))/S.Phi(1,1), a.q*a.cla*p.S/2, 1e-3);
+check_close('mode 1: rising makes no change of angle', ...
+    max(abs(S.Aq(:,1))), 0, 1e-6);
+check_close('mode 1: rising is slowed at 1/tau, as in Step 3', ...
+    S.Ad(1,1), -1/tau, 1e-3);
+check_close('mode 1: rising bends nothing at the root', ...
+    abs(S.R(2,1))/max(abs(S.R(2,:))), 0, 1e-6);
+% Root bending in mode 2, from mass x acceleration along the wing instead
+F = (2*pi*S.f(2))^2 * M * Phi(:,2);
+check_close('mode 2: root bending, two ways', ...
+    S.R(2,2), x'*F(1:3:end) + sum(F(2:3:end)), 1e-3);
+check_close('mode 2: bending up lowers its own push', ...
+    S.Aq(2,2), -50.475, 5e-3);
+
+% Part B: flex_gust.slx
+r = run_flex(60, struct('scale', 0));
+check_close('no gust, no load [N m]', max(abs(r.M)), 0, 1e-6);
+% Very stiff wing, hit all at once: it must act like the Step 3 model
+H = 12.5*p.S/p.span;
+r = run_flex(H, struct('stiff', 100, 'delay', 0, 'nm', 5));
+check_close('very stiff wing: Step 3 load factor, H = 90 m [g]', ...
+    max(r.dn), max(run_heave(H, 1, 'heave_lag')), 5e-3);
+% The real wing, against a separate solution without Simulink
+r = run_flex(60);
+check_close('H = 60 m: peak extra root bending [N m]', max(r.M), 12.00e6, 3e-3);
+check_close('H = 60 m: peak extra root shear [N]', max(r.V), 0.607e6, 5e-3);
+check_close('H = 60 m: peak extra load factor [g]', max(r.dn), 0.631, 3e-3);
 end
 
 function m = first_mass(p)
