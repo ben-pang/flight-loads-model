@@ -1,8 +1,8 @@
 function check_m3(step)
-%CHECK_M3 Milestone 3 checks. check_m3(1) to check_m3(3), or check_m3 for all.
+%CHECK_M3 Milestone 3 checks. check_m3(1) to check_m3(4), or check_m3 for all.
 % First: addpath matlab/m1 matlab/m2 matlab/m3 simulink
-if nargin < 1, step = 1:3; end
-steps = {@step1, @step2, @step3};
+if nargin < 1, step = 1:4; end
+steps = {@step1, @step2, @step3, @step4};
 for k = step
     fprintf('\nStep %d\n', k);
     try
@@ -62,4 +62,27 @@ check_close('lift lag, H = 90 m: peak load factor [g]', max(dn), 0.664, 3e-3);
 check_close('lift lag against Pratt [g]', max(dn), pratt(p, a, Uds), 0.05);
 dn = run_heave(9, 1, 'heave_lag');
 check_close('lift lag, H = 9 m: peak load factor [g]', max(dn), 0.2915, 1e-2);
+end
+
+function step4   % Free root: modes with the fuselage able to move up and down
+p = wing_params();
+p.fuel.mass = p.fuel.full;  p.eng.mass = p.eng.full;
+[f, Phi, ~, M] = free_modes(p);
+w = Phi(1:3:end, 1);  phi = Phi(2:3:end, 1);  theta = Phi(3:3:end, 1);
+check_close('mass at the root, half fuselage [kg]', ...
+    M(1,1) - first_mass(p), 1.0924e5, 1e-3);
+check_close('mode 1: frequency [Hz]', f(1), 0, 1e-9);
+check_close('mode 1: root and tip move the same, tip/root', w(end)/w(1), 1, 1e-5);
+check_close('mode 1: no bending or twist', ...
+    max(abs([phi; theta]))/abs(w(1)), 0, 1e-5);
+check_close('mode 1: gives half the aircraft mass [kg]', 1/w(1)^2, p.mtow/2, 1e-5);
+check_close('mode 2: first bending [Hz]', f(2), 1.872, 1e-3);
+check_close('mode 3 [Hz]', f(3), 4.085, 1e-3);
+% A huge fuselage cannot move, so the wing is clamped again, as in M1
+f = free_modes(p, 1e12);
+check_close('huge fuselage: M1 clamped frequency [Hz]', f(2), 1.746, 1e-3);
+end
+
+function m = first_mass(p)
+[~, M] = assemble_wing(p);  m = M(1,1);
 end
