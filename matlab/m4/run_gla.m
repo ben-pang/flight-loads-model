@@ -6,11 +6,13 @@ function r = run_gla(H, opt)
 %   K 0      controller strength: degrees of aileron per degree of gust angle
 %   wait 0   how long the controller waits before acting [s]
 %   scale 1  multiplies the gust       T 2.5  how long to run [s]
-o = struct('K', 0, 'wait', 0, 'scale', 1, 'T', 2.5);
+%   rate 40  fastest aileron movement [deg/s], lower for a worn actuator
+o = struct('K', 0, 'wait', 0, 'scale', 1, 'T', 2.5, 'rate', 40);
 if nargin > 1
     for name = fieldnames(opt)', o.(name{1}) = opt.(name{1}); end
 end
 p = wing_params();  a = aero_params(p);  g = gust_params();  d = gla_params();
+d.rate = deg2rad(o.rate);
 p.fuel.mass = p.fuel.full;  p.eng.mass = p.eng.full;
 S = gust_matrices(p, a);
 [push, sense, r] = gla_inputs(p, a, g, S, d, H, o.T);
