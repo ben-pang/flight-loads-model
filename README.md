@@ -117,7 +117,7 @@ A sensor in the nose measures the gust, and both ailerons move up together to sh
 | Shear [MN] | 0.62 | 0.52 | -16% |
 | Torque, either direction [MN m] | 0.99 | 1.19 | +20% |
 
-- Root torque gets worse. The raised aileron twists the wing nose-up, in the same direction as the gust's largest torque.
+- The extra root torque grows by 20%. In level flight the root torque is already 1.7 MN m nose-down, so for an upward gust the total is no larger. For a downward gust the total grows by about 7%, to 2.9 MN m nose-down, which is still below the -1 g push-over (5.0 MN m).
 - Timing matters more than strength. With no delay, the controller made the 30 m gust 22% worse. With a 0.2 s delay it cut it by 44%.
 - The wing's flexibility takes away almost half of the aileron's effect on root bending at 170 m/s.
 - With level flight included, root bending is 24.0 MN m with the controller working and 28.4 MN m with it failed.
