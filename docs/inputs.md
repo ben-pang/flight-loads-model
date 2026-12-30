@@ -31,7 +31,7 @@ This is an A350-1000-class wing, not a model of the A350-1000. Its size and weig
 | Engine, nacelle and pylon | 11,000 kg | Dry engine plus an allowance |
 | Engine position | 32.5% of half-span, 4.5 m forward | Assumed |
 | Centre of gravity offset, radius of gyration | 5% and 25% of chord | Assumed |
-| Equivalent airspeed, Milestones 2 and 3 | 170 m/s | Assumed; not an A350 limit speed |
+| Equivalent airspeed, Milestones 2 to 4 | 170 m/s | Assumed; not an A350 limit speed |
 | Lift curve slope | 4.42 per radian | Textbook formula for a swept wing, no compressibility |
 | Elastic axis | 40% of chord | Assumed |
 | Aerofoil pitching moment coefficient | -0.10 | Assumed |
@@ -40,3 +40,6 @@ This is an A350-1000-class wing, not a model of the A350-1000. Its size and weig
 | Aileron lift effectiveness and moment | 0.61, and -0.65 per radian | Thin aerofoil theory for a 25% chord flap |
 | Actuator | 0.05 s lag, 40 deg/s, 20 deg each way | Assumed |
 | Gust sensor | 25 m ahead of the wing root | Assumed |
+| Equivalent airspeeds, Milestone 5 | 130, 150 and 170 m/s | Assumed; not A350 speeds |
+| Wing fuel, weight B | 10,300 kg in each wing | Least wing fuel at 322 t, with the zero fuel mass at its limit and the centre tank full |
+| Highest lift coefficient | 1.4 | Assumed, flaps up |

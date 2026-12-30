@@ -2,7 +2,7 @@
 
 A flexible wing model, sized to the A350-1000 class from public data, that produces illustrative load data: a 2.5 g pull-up, a 1-cos gust with and without load alleviation, and a load envelope.
 
-**Status:** in progress. Milestones 1 (wing beam), 1b (Nastran cross-check), 2 (2.5 g pull-up), 3 (1-cos gust) and 4 (gust load alleviation) are complete.
+**Status:** in progress. Milestones 1 (wing beam), 1b (Nastran cross-check), 2 (2.5 g pull-up), 3 (1-cos gust), 4 (gust load alleviation) and 5 (load envelope) are complete.
 
 > This is not a model of the Airbus A350-1000. Span, area, sweep and weights are public figures; stiffness, mass distribution and layout are estimates made for this project. The results are not Airbus data, and not design or certification data. The project is not affiliated with Airbus. See [docs/inputs.md](docs/inputs.md) for the status of every input.
 
@@ -13,7 +13,7 @@ A flexible wing model, sized to the A350-1000 class from public data, that produ
 - [x] M2 2.5 g pull-up: rigid and flexible (MATLAB)
 - [x] M3 1-cos discrete gust (MATLAB, Simulink)
 - [x] M4 Gust load alleviation (MATLAB, Simulink)
-- [ ] M5 Load envelope and correlated loads (Python)
+- [x] M5 Load envelope and correlated loads (Python)
 - [ ] M6 Stretch: fatigue spectrum and Miner's rule
 
 ## Milestone 1 results
@@ -92,7 +92,7 @@ Root bending when the aircraft flies through an upward 1-cos gust (CS 25.341) at
 | Total in the worst gust | 28.4 |
 | 2.5 g pull-up, Milestone 2 | 42.7 |
 
-- In this one flight condition, the pull-up gives more root bending than the gust. Other speeds, weights, altitudes and wing stations are not covered yet.
+- In this one flight condition, the pull-up gives more root bending than the gust. Milestone 5 covers other speeds, weights and wing stations.
 - Of the ten gust lengths tried, 60 m is the worst, although the 107 m gust has a stronger peak wind. Short gusts are over before the lift builds up. Long gusts give the aircraft time to rise with the air.
 - The air damps the first bending mode about 15 times more than the assumed 2% structural damping.
 
@@ -134,6 +134,43 @@ How it was checked:
 
 The sensor is perfect, and every system value is an estimate. Nothing here describes the A350's real system.
 
+## Milestone 5 results
+
+MATLAB writes 171 load cases to one table, and Python finds the worst ones. The cases are three weights at three speeds (130, 150 and 170 m/s). Each has level flight, a pull-up to 2.5 g or stall, a -1 g push-over, and eight gust lengths up and down. All loads include level flight.
+
+| Weight | Aircraft mass | Fuel in each wing |
+| --- | --- | --- |
+| A | 322 t | 23.1 t |
+| B | 322 t | 10.3 t |
+| C | 223 t | 0 |
+
+Critical cases at the wing root, with the loads that act at the same moment:
+
+| Worst | Case | Shear [MN] | Bending [MN m] | Torque, nose-up + [MN m] |
+| --- | --- | --- | --- | --- |
+| Highest shear and bending | Pull-up, weight B, 150 m/s | 2.99 | **46.8** | 1.37 |
+| Lowest shear | Push-over, weight B, 130 m/s | **-1.20** | -19.7 | -3.54 |
+| Lowest bending | Push-over, weight B, 170 m/s | -1.20 | **-19.9** | -4.94 |
+| Highest torque | Pull-up, weight A, 130 m/s (2.13 g, stall limit) | 2.28 | 38.0 | **1.53** |
+| Lowest torque | Push-over, weight A, 170 m/s | -1.07 | -18.7 | **-5.00** |
+
+- Weight B gives the highest root bending. It needs as much lift as weight A, but has less fuel in the wings to hold them down. It is a deliberately severe loading, because it puts as much fuel as possible in the centre tank.
+- In these cases, a manoeuvre sets the highest and lowest shear, bending and torque at all ten stations. The highest gust bending is 61% to 63% of the highest pull-up bending all along the wing.
+- Gusts still matter. At the root and at mid-span, some gusts are corners of the bending-torque outline: they combine bending and torque in a way that no manoeuvre here does.
+- Just inboard of the engine (30% of the wing), the gust torque is within about 3% of the manoeuvre torque.
+
+![Highest and lowest shear, bending and torque along the wing](results/m5_envelope.png)
+
+![Bending and torque acting together at the root and at mid-span](results/m5_bending_torque.png)
+
+How it was checked:
+
+- The load factors match a hand calculation.
+- At 322 t with full wing tanks and 170 m/s, the table gives the Milestone 2 pull-up and Milestone 3 gust loads within 0.1%.
+- 13 pytest tests cover the table, the envelope and the outline. They include small examples checked by eye, and data broken on purpose to show that the checks notice.
+
+These are loads, not stresses, so the results do not show which case sizes a given part. Only the cases listed here were run.
+
 ## Run the checks
 
 In MATLAB, from the repo folder:
@@ -160,6 +197,21 @@ check_m4        % all steps, needs Simulink
 check_m4(4)     % one step, 1 to 4
 timing_study    % delay and strength of the controller
 run_m4          % controller off and on, table and plot
+
+addpath matlab/m5
+check_m5        % all steps
+export_loads    % writes results/raw/loads.csv, 25 MB, not in this repo
+```
+
+Then in Python, from the repo folder:
+
+```
+pip install "numpy<2" "pandas<3" scipy matplotlib pytest
+python python/loads.py
+python python/envelope.py
+python python/correlated.py
+python python/plot_envelope.py
+pytest python
 ```
 
 ## Assumptions and limits
@@ -168,7 +220,7 @@ See [docs/assumptions.md](docs/assumptions.md).
 
 ## Use of AI
 
-I used Claude (Anthropic) to help plan the project and review my work. It wrote the function templates, the parameter files, including the estimated inputs, the check scripts, and these helper files: `node_loads.m`, `heave_exact.m`, `lift_lag.m`, `motion_lag.m`, `gust_push.m`, `run_heave.m`, `run_flex.m`, `gla_inputs.m`, `run_actuator.m` and `run_gla.m`. I wrote the code inside the templates, built the Simulink models, and checked them against hand calculations.
+I used Claude (Anthropic) to help plan the project and review my work. It wrote the function templates, the parameter files, including the estimated inputs, the check scripts, and these helper files: `node_loads.m`, `heave_exact.m`, `lift_lag.m`, `motion_lag.m`, `gust_push.m`, `run_heave.m`, `run_flex.m`, `gla_inputs.m`, `run_actuator.m`, `run_gla.m`, `flight_conditions.m`, `set_condition.m` and `fast_gust.m`. In Milestone 5 it also wrote the tests and the plotting code. I wrote the code inside the templates, built the Simulink models, and checked them against hand calculations.
 
 ## Related project
 

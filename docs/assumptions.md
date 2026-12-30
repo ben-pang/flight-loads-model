@@ -49,3 +49,14 @@
 - The actuator is a first-order lag with a speed limit and a travel limit. Hinge moment is not checked.
 - The failed case is the controller switched off. Ailerons stuck, or moving the wrong way, are not covered.
 - Only root loads are reported. Local loads near the aileron are not checked.
+
+## Milestone 5
+
+- Three weights and three speeds, all at sea level. The same gust speeds are used at every weight and speed.
+- Weight B puts as much fuel as possible in the centre tank. Wing tanks are normally filled first, so this is a deliberately severe loading.
+- The pull-up stops at 2.5 g, or at stall with an assumed highest lift coefficient of 1.4. The push-over is -1 g at every speed.
+- Stall is not checked in the gust cases.
+- Gust loads and level flight are added together. The gust load alleviation of Milestone 4 is switched off.
+- Loads are saved at ten stations, from the root to 90% of the wing, every 0.01 s for 2 s.
+- The bending-torque outline is the smallest convex shape around all the points. A corner is a case to check, not proof that it sizes the structure.
+- Not covered: rolling, sideslip, landing and ground loads, continuous turbulence, dive speed, altitude, flaps and failure cases.
