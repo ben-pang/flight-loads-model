@@ -37,3 +37,15 @@
 - Lift builds up following the Kussner (gust) and Wagner (motion) functions, with one average chord for the whole wing.
 - 20 modes, with 2% structural damping assumed in each.
 - Gust loads are extra to level flight, and the two are added together. The model is linear.
+
+## Milestone 4
+
+- Same aircraft, flight condition and upward gusts as Milestone 3. The 0.2 s delay suits this airspeed only.
+- The sensor measures the gust exactly, with no noise, and does not see the aircraft's own movement.
+- The controller gets no feedback from the wing, so it cannot make the wing unstable. A real system also needs stability margins.
+- Both ailerons move together. Rolling, and any aileron already in use for roll, are not covered.
+- Aileron lift and moment come from thin aerofoil theory, with no losses from the hinge gap or from high speed.
+- The aileron's lift builds up with the same lag as the wing's own movement.
+- The actuator is a first-order lag with a speed limit and a travel limit. Hinge moment is not checked.
+- The failed case is the controller switched off. Ailerons stuck, or moving the wrong way, are not covered.
+- Only root loads are reported. Local loads near the aileron are not checked.

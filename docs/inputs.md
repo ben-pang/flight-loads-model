@@ -36,3 +36,7 @@ This is an A350-1000-class wing, not a model of the A350-1000. Its size and weig
 | Elastic axis | 40% of chord | Assumed |
 | Aerofoil pitching moment coefficient | -0.10 | Assumed |
 | Structural damping, Milestone 3 | 2% of critical | Assumed, the same in every mode |
+| Aileron position and chord, Milestone 4 | 70% to 95% of the wing, 25% of chord | Assumed |
+| Aileron lift effectiveness and moment | 0.61, and -0.65 per radian | Thin aerofoil theory for a 25% chord flap |
+| Actuator | 0.05 s lag, 40 deg/s, 20 deg each way | Assumed |
+| Gust sensor | 25 m ahead of the wing root | Assumed |

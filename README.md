@@ -2,7 +2,7 @@
 
 A flexible wing model, sized to the A350-1000 class from public data, that produces illustrative load data: a 2.5 g pull-up, a 1-cos gust with and without load alleviation, and a load envelope.
 
-**Status:** in progress. Milestones 1 (wing beam), 1b (Nastran cross-check), 2 (2.5 g pull-up) and 3 (1-cos gust) are complete.
+**Status:** in progress. Milestones 1 (wing beam), 1b (Nastran cross-check), 2 (2.5 g pull-up), 3 (1-cos gust) and 4 (gust load alleviation) are complete.
 
 > This is not a model of the Airbus A350-1000. Span, area, sweep and weights are public figures; stiffness, mass distribution and layout are estimates made for this project. The results are not Airbus data, and not design or certification data. The project is not affiliated with Airbus. See [docs/inputs.md](docs/inputs.md) for the status of every input.
 
@@ -12,7 +12,7 @@ A flexible wing model, sized to the A350-1000 class from public data, that produ
 - [x] M1b Nastran cross-check: SOL 101 and SOL 103 (pyNastran, MYSTRAN)
 - [x] M2 2.5 g pull-up: rigid and flexible (MATLAB)
 - [x] M3 1-cos discrete gust (MATLAB, Simulink)
-- [ ] M4 Gust load alleviation (Simulink)
+- [x] M4 Gust load alleviation (MATLAB, Simulink)
 - [ ] M5 Load envelope and correlated loads (Python)
 - [ ] M6 Stretch: fatigue spectrum and Miner's rule
 
@@ -107,6 +107,33 @@ How it was checked:
 
 The aircraft moves up and down but does not pitch, and there is no tail.
 
+## Milestone 4 results
+
+A sensor in the nose measures the gust, and both ailerons move up together to shed lift near the wing tips. Worst extra root load over ten gust lengths:
+
+| Root load | Controller off | Controller on | Change |
+| --- | --- | --- | --- |
+| Bending [MN m] | 12.0 | 7.6 | -37% |
+| Shear [MN] | 0.62 | 0.52 | -16% |
+| Torque, either direction [MN m] | 0.99 | 1.19 | +20% |
+
+- Root torque gets worse. The raised aileron twists the wing nose-up, in the same direction as the gust's largest torque.
+- Timing matters more than strength. With no delay, the controller made the 30 m gust 22% worse. With a 0.2 s delay it cut it by 44%.
+- The wing's flexibility takes away almost half of the aileron's effect on root bending at 170 m/s.
+- With level flight included, root bending is 24.0 MN m with the controller working and 28.4 MN m with it failed.
+- The 2.5 g pull-up gives 42.7 MN m, so in this one flight condition the gust does not size the wing root, and the controller would not make the root lighter.
+
+![Root bending with the controller off and on](results/m4_gla.png)
+
+How it was checked:
+
+- The aileron's lift and root bending match a hand calculation within 0.5%.
+- The actuator matches a first-order lag, its speed limit and its travel limit within 0.2%.
+- With the controller off, the model gives the Milestone 3 result.
+- The controlled loads match a separate solution without Simulink within 0.1%. Claude wrote that solution, and it is not in this repo.
+
+The sensor is perfect, and every system value is an estimate. Nothing here describes the A350's real system.
+
 ## Run the checks
 
 In MATLAB, from the repo folder:
@@ -127,6 +154,12 @@ addpath matlab/m3 simulink
 check_m3        % all steps, needs Simulink
 check_m3(3)     % one step, 1 to 5
 run_m3          % ten gust lengths, table and plot
+
+addpath matlab/m4
+check_m4        % all steps, needs Simulink
+check_m4(4)     % one step, 1 to 4
+timing_study    % delay and strength of the controller
+run_m4          % controller off and on, table and plot
 ```
 
 ## Assumptions and limits
@@ -135,7 +168,7 @@ See [docs/assumptions.md](docs/assumptions.md).
 
 ## Use of AI
 
-I used Claude (Anthropic) to help plan the project and review my work. It wrote the function templates, the parameter files, including the estimated inputs, the check scripts, and these helper files: `node_loads.m`, `heave_exact.m`, `lift_lag.m`, `motion_lag.m`, `gust_push.m`, `run_heave.m` and `run_flex.m`. I wrote the code inside the templates, built the Simulink models, and checked them against hand calculations.
+I used Claude (Anthropic) to help plan the project and review my work. It wrote the function templates, the parameter files, including the estimated inputs, the check scripts, and these helper files: `node_loads.m`, `heave_exact.m`, `lift_lag.m`, `motion_lag.m`, `gust_push.m`, `run_heave.m`, `run_flex.m`, `gla_inputs.m`, `run_actuator.m` and `run_gla.m`. I wrote the code inside the templates, built the Simulink models, and checked them against hand calculations.
 
 ## Related project
 
