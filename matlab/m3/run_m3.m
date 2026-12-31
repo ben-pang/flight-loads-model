@@ -1,4 +1,4 @@
-/%RUN_M3 Peak root loads for every gust length, and the worst one.
+%RUN_M3 Peak root loads for every gust length, and the worst one.
 % First: addpath matlab/m1 matlab/m2 matlab/m3 simulink
 p = wing_params();  a = aero_params(p);
 p.fuel.mass = p.fuel.full;  p.eng.mass = p.eng.full;
